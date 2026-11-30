@@ -1,0 +1,60 @@
+@model IEnumerable<FoodRaw.Data.Restaurant>
+<h1>Owner dashboard</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (!Model.Any()) { <div class="alert alert-info">No restaurants are assigned to this account.</div> }
+@foreach (var restaurant in Model)
+{
+    <section class="mb-4">
+        <h2>@restaurant.Name</h2>
+        <p>@restaurant.MenuItems.Count menu items · @restaurant.Orders.Count orders <a asp-action="Menu" asp-route-restaurantId="@restaurant.Id" class="btn btn-sm btn-outline-primary">Add menu item</a></p>
+        <h4>Menu</h4>
+        <div class="row g-2">
+            @foreach (var item in restaurant.MenuItems)
+            {
+                <div class="col-md-6">
+                    <form asp-action="EditMenu" method="post" class="border rounded p-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input name="Name" value="@item.Name" maxlength="100" class="form-control mb-1" />
+                        <input name="Description" value="@item.Description" maxlength="300" class="form-control mb-1" />
+                        <div class="d-flex gap-2 align-items-center">
+                            <input name="Price" value="@item.Price" type="number" min="0.01" step="0.01" class="form-control" />
+                            @if (item.IsAvailable)
+                            {
+                                <input name="IsAvailable" value="true" type="checkbox" class="form-check-input" checked />
+                            }
+                            else
+                            {
+                                <input name="IsAvailable" value="true" type="checkbox" class="form-check-input" />
+                            }
+                            <input type="hidden" name="IsAvailable" value="false" />
+                            <span>Available</span>
+                            <button class="btn btn-sm btn-outline-primary">Save</button>
+                        </div>
+                    </form>
+                    <form asp-action="DeleteMenu" method="post" class="mt-1">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.Id" />
+                        <button class="btn btn-sm btn-link text-danger">Deactivate</button>
+                    </form>
+                </div>
+            }
+        </div>
+        <h4 class="mt-3">All orders</h4>
+        @foreach (var order in restaurant.Orders.OrderByDescending(x => x.CreatedAt))
+        {
+            <div class="border rounded p-2 mb-2">
+                <strong>Order #@order.Id</strong> — <span class="badge bg-secondary">@order.Status</span> — @order.Total.ToString("C")
+                <ul class="mb-1">@foreach (var line in order.Items) { <li>@line.Quantity × @line.MenuItem.Name at @line.UnitPrice.ToString("C") = @((line.UnitPrice * line.Quantity).ToString("C"))</li> }</ul>
+                @if (order.Status == "Pending")
+                {
+                    <form asp-action="Status" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button name="status" value="Accepted" class="btn btn-sm btn-success">Accept</button><button name="status" value="Rejected" class="btn btn-sm btn-outline-danger">Reject</button></form>
+                }
+                else if (order.Status == "Accepted")
+                {
+                    <form asp-action="Status" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button name="status" value="Completed" class="btn btn-sm btn-outline-success">Complete</button></form>
+                }
+            </div>
+        }
+    </section>
+}

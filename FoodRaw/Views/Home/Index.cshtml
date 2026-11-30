@@ -1,0 +1,3 @@
+@model IEnumerable<FoodRaw.Data.Restaurant>
+<div class="p-5 mb-4 bg-success text-white rounded-4"><h1 class="display-4 fw-bold">Good food. Better choices.</h1><p class="lead">FOOD RAW is an educational restaurant ordering and management simulation.</p><a class="btn btn-light btn-lg" asp-controller="Shop" asp-action="Index">Browse restaurants</a></div>
+<h2>Featured restaurants</h2><div class="row g-4">@foreach(var r in Model){<div class="col-md-6"><div class="card h-100 shadow-sm"><div class="card-body"><h3>@r.Name</h3><p class="text-muted">@r.District · @r.Address</p><p>@r.MenuItems.Count menu items available</p><a class="btn btn-outline-success" asp-controller="Shop" asp-action="Menu" asp-route-id="@r.Id">View menu</a></div></div></div>}</div>

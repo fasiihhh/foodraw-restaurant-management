@@ -1,0 +1,15 @@
+@model FoodRaw.Models.CartPageModel
+<h1>Your cart</h1>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (!Model.Lines.Any()) { <div class="alert alert-info">Your cart is empty. <a asp-controller="Shop" asp-action="Index">Browse restaurants</a></div> }
+else
+{
+    <table class="table"><thead><tr><th>Item</th><th>Price</th><th>Quantity</th><th>Line total</th><th></th></tr></thead><tbody>
+    @foreach (var line in Model.Lines)
+    {
+        <tr><td>@line.Name</td><td>@line.Price.ToString("C")</td><td><form asp-action="Update" method="post" class="d-flex gap-2">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@line.MenuItemId"/><input name="quantity" type="number" min="1" max="50" value="@line.Quantity" class="form-control" style="max-width:90px"/><button class="btn btn-sm btn-outline-primary">Update</button></form></td><td>@((line.Price * line.Quantity).ToString("C"))</td><td><form asp-action="Remove" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@line.MenuItemId"/><button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+    }
+    </tbody></table>
+    <p class="fs-5">Cart total: <strong>@Model.Total.ToString("C")</strong></p>
+    <form asp-action="Checkout" method="post">@Html.AntiForgeryToken()<input type="hidden" name="checkoutKey" value="@Model.CheckoutKey"/><button class="btn btn-success">Place orders</button></form>
+}

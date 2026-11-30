@@ -1,0 +1,2 @@
+@model IEnumerable<FoodRaw.Data.Restaurant>
+<h1>Restaurants</h1><p class="text-muted">Browse fictional restaurants and their demonstration menus.</p><div class="row g-4">@foreach(var r in Model){<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2>@r.Name</h2><p>@r.Address, @r.District</p><a class="btn btn-success" asp-action="Menu" asp-route-id="@r.Id">View menu</a></div></div></div>}</div>
